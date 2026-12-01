@@ -718,7 +718,7 @@
                 </div>
                 <div class="bg-action-body">
                     <p class="bg-action-note">
-                        Generate LS Form, Covering Letter &amp; Movement Slip.
+                        Generate LS Form, Covering Letter, Movement Slip, QC Covering Letter &amp; Work Memo.
                     </p>
 
                     <!-- LS Forms -->
@@ -770,6 +770,42 @@
                                 class="bg-btn bg-btn-secondary {% if not movement_slip_template %}bg-btn-disabled{% endif %}"
                                 {% if not movement_slip_template %}onclick="event.preventDefault(); alert('Please upload your Movement Slip template from the Bill Generator page first.');"{% endif %}>
                                 <i class="bi bi-file-earmark-word"></i> Movement Slip
+                            </button>
+                        </div>
+                    </div>
+                    <!-- QC Covering Letter -->
+                    <div style="margin-top: 0.5rem;">
+                        <div style="font-size: 0.72rem; font-weight: 600; color: #334155; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.35rem;">
+                            <i class="bi bi-file-earmark-word" style="color: #0284c7;"></i> QC Covering Letter
+                            {% if qc_covering_letter_template %}
+                            <span class="tmpl-badge-ok"><i class="bi bi-check-circle-fill"></i> Ready</span>
+                            {% else %}
+                            <span class="tmpl-badge-no"><i class="bi bi-x-circle-fill"></i> Not Uploaded</span>
+                            {% endif %}
+                        </div>
+                        <div class="bg-btn-row">
+                            <button type="submit" name="action_type" value="qc_covering"
+                                class="bg-btn bg-btn-secondary {% if not qc_covering_letter_template %}bg-btn-disabled{% endif %}"
+                                {% if not qc_covering_letter_template %}onclick="event.preventDefault(); alert('Please upload your QC Covering Letter template from the Bill Generator page first.');"{% endif %}>
+                                <i class="bi bi-file-earmark-word"></i> QC Covering Letter
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Work Memo -->
+                    <div style="margin-top: 0.5rem;">
+                        <div style="font-size: 0.72rem; font-weight: 600; color: #334155; margin-bottom: 0.25rem; display: flex; align-items: center; gap: 0.35rem;">
+                            <i class="bi bi-file-earmark-word" style="color: #7c3aed;"></i> Work Memo
+                            {% if work_memo_template %}
+                            <span class="tmpl-badge-ok"><i class="bi bi-check-circle-fill"></i> Ready</span>
+                            {% else %}
+                            <span class="tmpl-badge-no"><i class="bi bi-x-circle-fill"></i> Not Uploaded</span>
+                            {% endif %}
+                        </div>
+                        <div class="bg-btn-row">
+                            <button type="submit" name="action_type" value="work_memo"
+                                class="bg-btn bg-btn-secondary {% if not work_memo_template %}bg-btn-disabled{% endif %}"
+                                {% if not work_memo_template %}onclick="event.preventDefault(); alert('Please upload your Work Memo template from the Bill Generator page first.');"{% endif %}>
+                                <i class="bi bi-file-earmark-word"></i> Work Memo
                             </button>
                         </div>
                     </div>

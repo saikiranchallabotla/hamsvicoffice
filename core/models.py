@@ -524,6 +524,8 @@ class UserDocumentTemplate(models.Model):
     TEMPLATE_TYPE_CHOICES = (
         ("covering_letter", "Covering Letter"),
         ("movement_slip", "Movement Slip"),
+        ("qc_covering_letter", "QC Covering Letter"),
+        ("work_memo", "Work Memo"),
     )
     
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='document_templates')

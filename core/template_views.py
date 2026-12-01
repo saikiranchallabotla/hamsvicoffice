@@ -46,7 +46,7 @@ def template_upload_view(request):
             return redirect('template_list')
         
         # Validation
-        if not template_type or template_type not in ['covering_letter', 'movement_slip']:
+        if not template_type or template_type not in dict(UserDocumentTemplate.TEMPLATE_TYPE_CHOICES):
             messages.error(request, 'Invalid template type.')
             return get_redirect()
         

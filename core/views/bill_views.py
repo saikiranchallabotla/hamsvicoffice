@@ -98,6 +98,8 @@ def bill(request):
         from core.template_views import get_user_template
         covering_letter_template = get_user_template(request.user, 'covering_letter')
         movement_slip_template = get_user_template(request.user, 'movement_slip')
+        qc_covering_letter_template = get_user_template(request.user, 'qc_covering_letter')
+        work_memo_template = get_user_template(request.user, 'work_memo')
 
         # Check if session has pre-loaded data from Saved Works
         bill_from_workslip = request.session.get('bill_from_workslip', False)
@@ -153,6 +155,8 @@ def bill(request):
         return render(request, "core/bill.html", {
             'covering_letter_template': covering_letter_template,
             'movement_slip_template': movement_slip_template,
+            'qc_covering_letter_template': qc_covering_letter_template,
+            'work_memo_template': work_memo_template,
             'bill_from_saved': bill_from_saved,
             'bill_preload_items': bill_preload_items,
             'bill_preload_source': bill_preload_source,

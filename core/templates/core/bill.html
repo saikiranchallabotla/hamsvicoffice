@@ -512,7 +512,7 @@
     <div class="common-header">
         <h2><i class="bi bi-gear-fill"></i> Common MB / Date Details & Bill Type</h2>
         <div class="common-tagline">
-            These details are used for ALL Bills and ALL Documents (LS, Covering Letter, Movement Slip).
+            These details are used for ALL Bills and ALL Documents (LS, Covering Letter, Movement Slip, QC Covering Letter, Work Memo).
         </div>
     </div>
     <div class="common-body">
@@ -729,6 +729,132 @@
                     {% endif %}
                 </div>
                 
+                <!-- QC Covering Letter Template -->
+                <div class="field-group" style="padding: 0.5rem 0.6rem; margin-top: 0.4rem; {% if qc_covering_letter_template %}background: #ebf8ff; border: 2px solid #4299e1;{% else %}background: #fff5f5; border: 2px solid #fc8181;{% endif %} border-radius: 8px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 0.3rem;">
+                        <div class="field-group-label" style="{% if qc_covering_letter_template %}color: #2b6cb0;{% else %}color: #c53030;{% endif %} font-size: 0.72rem; margin-bottom: 0; font-weight: 600;">
+                            <i class="bi bi-file-earmark-text"></i> QC Covering Letter
+                        </div>
+                        {% if qc_covering_letter_template %}
+                        <span style="background: #4299e1; color: white; font-size: 0.58rem; padding: 0.1rem 0.4rem; border-radius: 10px; font-weight: 600; letter-spacing: 0.3px;">
+                            <i class="bi bi-check-circle-fill"></i> UPLOADED
+                        </span>
+                        {% else %}
+                        <span style="background: #fc8181; color: white; font-size: 0.58rem; padding: 0.1rem 0.4rem; border-radius: 10px; font-weight: 600; letter-spacing: 0.3px;">
+                            <i class="bi bi-x-circle-fill"></i> NOT UPLOADED
+                        </span>
+                        {% endif %}
+                    </div>
+                    {% if qc_covering_letter_template %}
+                    <div style="background: #bee3f8; border-radius: 5px; padding: 0.25rem 0.4rem; margin-bottom: 0.3rem; font-size: 0.62rem; color: #2b6cb0;">
+                        <div style="display:flex; align-items:center; gap:0.3rem;">
+                            <i class="bi bi-file-earmark-word" style="font-size: 0.75rem;"></i>
+                            <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500;">
+                                {{ qc_covering_letter_template.file_name|default:qc_covering_letter_template.name|truncatechars:25 }}
+                            </span>
+                            <a href="{% url 'template_download' qc_covering_letter_template.id %}" class="bill-btn bill-btn-secondary" style="padding:0.1rem 0.25rem; font-size:0.55rem; text-decoration:none;" title="Download">
+                                <i class="bi bi-download"></i>
+                            </a>
+                        </div>
+                        <div style="font-size: 0.55rem; color: #3182ce; margin-top: 0.15rem;">
+                            <i class="bi bi-clock"></i> Uploaded: {{ qc_covering_letter_template.updated_at|date:"d M Y, h:i A" }}
+                        </div>
+                    </div>
+                    <details style="font-size: 0.62rem;">
+                        <summary style="cursor: pointer; color: #718096; user-select: none;">
+                            <i class="bi bi-arrow-repeat"></i> Replace template
+                        </summary>
+                        <form action="{% url 'template_upload' %}?next=bill" method="post" enctype="multipart/form-data" style="display:flex; gap:0.3rem; align-items:center; margin-top:0.25rem;">
+                            {% csrf_token %}
+                            <input type="hidden" name="template_type" value="qc_covering_letter">
+                            <input type="hidden" name="name" value="QC Covering Letter">
+                            <input type="hidden" name="next" value="bill">
+                            <input type="file" name="file" accept=".docx,.doc" required style="font-size:0.6rem; flex:1; max-width: 140px;">
+                            <button type="submit" class="bill-btn bill-btn-primary" style="padding:0.15rem 0.35rem; font-size:0.6rem;">
+                                <i class="bi bi-arrow-repeat"></i> Replace
+                            </button>
+                        </form>
+                    </details>
+                    {% else %}
+                    <div style="background: #fff0f0; border-radius: 5px; padding: 0.3rem 0.4rem; margin-bottom: 0.15rem; font-size: 0.6rem; color: #c53030;">
+                        <i class="bi bi-info-circle"></i> Upload your Word (.docx) template to generate QC covering letters.
+                    </div>
+                    <form action="{% url 'template_upload' %}?next=bill" method="post" enctype="multipart/form-data" style="display:flex; gap:0.3rem; align-items:center;">
+                        {% csrf_token %}
+                        <input type="hidden" name="template_type" value="qc_covering_letter">
+                        <input type="hidden" name="name" value="QC Covering Letter">
+                        <input type="hidden" name="next" value="bill">
+                        <input type="file" name="file" accept=".docx,.doc" required style="font-size:0.6rem; flex:1; max-width: 140px;">
+                        <button type="submit" class="bill-btn bill-btn-primary" style="padding:0.15rem 0.35rem; font-size:0.6rem;">
+                            <i class="bi bi-upload"></i> Upload
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                
+                <!-- Work Memo Template -->
+                <div class="field-group" style="padding: 0.5rem 0.6rem; margin-top: 0.4rem; {% if work_memo_template %}background: #faf5ff; border: 2px solid #9f7aea;{% else %}background: #fff5f5; border: 2px solid #fc8181;{% endif %} border-radius: 8px;">
+                    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom: 0.3rem;">
+                        <div class="field-group-label" style="{% if work_memo_template %}color: #6b46c1;{% else %}color: #c53030;{% endif %} font-size: 0.72rem; margin-bottom: 0; font-weight: 600;">
+                            <i class="bi bi-file-earmark-text"></i> Work Memo
+                        </div>
+                        {% if work_memo_template %}
+                        <span style="background: #9f7aea; color: white; font-size: 0.58rem; padding: 0.1rem 0.4rem; border-radius: 10px; font-weight: 600; letter-spacing: 0.3px;">
+                            <i class="bi bi-check-circle-fill"></i> UPLOADED
+                        </span>
+                        {% else %}
+                        <span style="background: #fc8181; color: white; font-size: 0.58rem; padding: 0.1rem 0.4rem; border-radius: 10px; font-weight: 600; letter-spacing: 0.3px;">
+                            <i class="bi bi-x-circle-fill"></i> NOT UPLOADED
+                        </span>
+                        {% endif %}
+                    </div>
+                    {% if work_memo_template %}
+                    <div style="background: #e9d8fd; border-radius: 5px; padding: 0.25rem 0.4rem; margin-bottom: 0.3rem; font-size: 0.62rem; color: #6b46c1;">
+                        <div style="display:flex; align-items:center; gap:0.3rem;">
+                            <i class="bi bi-file-earmark-word" style="font-size: 0.75rem;"></i>
+                            <span style="flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500;">
+                                {{ work_memo_template.file_name|default:work_memo_template.name|truncatechars:25 }}
+                            </span>
+                            <a href="{% url 'template_download' work_memo_template.id %}" class="bill-btn bill-btn-secondary" style="padding:0.1rem 0.25rem; font-size:0.55rem; text-decoration:none;" title="Download">
+                                <i class="bi bi-download"></i>
+                            </a>
+                        </div>
+                        <div style="font-size: 0.55rem; color: #805ad5; margin-top: 0.15rem;">
+                            <i class="bi bi-clock"></i> Uploaded: {{ work_memo_template.updated_at|date:"d M Y, h:i A" }}
+                        </div>
+                    </div>
+                    <details style="font-size: 0.62rem;">
+                        <summary style="cursor: pointer; color: #718096; user-select: none;">
+                            <i class="bi bi-arrow-repeat"></i> Replace template
+                        </summary>
+                        <form action="{% url 'template_upload' %}?next=bill" method="post" enctype="multipart/form-data" style="display:flex; gap:0.3rem; align-items:center; margin-top:0.25rem;">
+                            {% csrf_token %}
+                            <input type="hidden" name="template_type" value="work_memo">
+                            <input type="hidden" name="name" value="Work Memo">
+                            <input type="hidden" name="next" value="bill">
+                            <input type="file" name="file" accept=".docx,.doc" required style="font-size:0.6rem; flex:1; max-width: 140px;">
+                            <button type="submit" class="bill-btn bill-btn-primary" style="padding:0.15rem 0.35rem; font-size:0.6rem;">
+                                <i class="bi bi-arrow-repeat"></i> Replace
+                            </button>
+                        </form>
+                    </details>
+                    {% else %}
+                    <div style="background: #fff0f0; border-radius: 5px; padding: 0.3rem 0.4rem; margin-bottom: 0.15rem; font-size: 0.6rem; color: #c53030;">
+                        <i class="bi bi-info-circle"></i> Upload your Word (.docx) template to generate work memos.
+                    </div>
+                    <form action="{% url 'template_upload' %}?next=bill" method="post" enctype="multipart/form-data" style="display:flex; gap:0.3rem; align-items:center;">
+                        {% csrf_token %}
+                        <input type="hidden" name="template_type" value="work_memo">
+                        <input type="hidden" name="name" value="Work Memo">
+                        <input type="hidden" name="next" value="bill">
+                        <input type="file" name="file" accept=".docx,.doc" required style="font-size:0.6rem; flex:1; max-width: 140px;">
+                        <button type="submit" class="bill-btn bill-btn-primary" style="padding:0.15rem 0.35rem; font-size:0.6rem;">
+                            <i class="bi bi-upload"></i> Upload
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+                
                 <p class="note" style="margin-top:0.2rem; font-size: 0.58rem; color: #718096;">
                     <i class="bi bi-shield-check"></i> Templates are saved permanently — they persist across updates & redeployments.
                 </p>
@@ -864,7 +990,7 @@
 
                 <div class="upload-block">
                     <h3><i class="bi bi-file-text me-1"></i>Documents from Estimate</h3>
-                    <p class="note">Generate LS Form / Covering Letter / Movement Slip with common MB details.</p>
+                    <p class="note">Generate LS Form / Covering Letter / Movement Slip / QC Covering Letter / Work Memo with common MB details.</p>
                     <div class="btn-row">
                         <button type="submit" formaction="{% url 'bill_document' %}" name="doc_kind" value="ls_part" class="bill-btn bill-btn-teal">
                             L.S. (Part)
@@ -877,6 +1003,12 @@
                         </button>
                         <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not movement_slip_template %}template-btn-disabled{% endif %}" data-doc-type="movement" data-template-available="{% if movement_slip_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'movement', 'Movement Slip')">
                             Movement
+                        </button>
+                        <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not qc_covering_letter_template %}template-btn-disabled{% endif %}" data-doc-type="qc_covering" data-template-available="{% if qc_covering_letter_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'qc_covering', 'QC Covering Letter')">
+                            QC Covering
+                        </button>
+                        <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not work_memo_template %}template-btn-disabled{% endif %}" data-doc-type="work_memo" data-template-available="{% if work_memo_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'work_memo', 'Work Memo')">
+                            Work Memo
                         </button>
                     </div>
                 </div>
@@ -939,7 +1071,7 @@
 
                 <div class="upload-block">
                     <h3><i class="bi bi-file-text me-1"></i>Documents from WorkSlip</h3>
-                    <p class="note">Generate LS Form, Covering Letter & Movement Slip.</p>
+                    <p class="note">Generate LS Form, Covering Letter, Movement Slip, QC Covering Letter & Work Memo.</p>
                     <div class="btn-row">
                         <button type="submit" formaction="{% url 'bill_document' %}" name="doc_kind" value="ls_part" class="bill-btn bill-btn-primary">
                             L.S. (Part)
@@ -952,6 +1084,12 @@
                         </button>
                         <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not movement_slip_template %}template-btn-disabled{% endif %}" data-doc-type="movement" data-template-available="{% if movement_slip_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'movement', 'Movement Slip')">
                             Movement
+                        </button>
+                        <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not qc_covering_letter_template %}template-btn-disabled{% endif %}" data-doc-type="qc_covering" data-template-available="{% if qc_covering_letter_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'qc_covering', 'QC Covering Letter')">
+                            QC Covering
+                        </button>
+                        <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not work_memo_template %}template-btn-disabled{% endif %}" data-doc-type="work_memo" data-template-available="{% if work_memo_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'work_memo', 'Work Memo')">
+                            Work Memo
                         </button>
                     </div>
                 </div>
@@ -1008,7 +1146,7 @@
 
                 <div class="upload-block">
                     <h3><i class="bi bi-file-text me-1"></i>Documents from First Bill</h3>
-                    <p class="note">Generate LS Form, Covering Letter & Movement Slip.</p>
+                    <p class="note">Generate LS Form, Covering Letter, Movement Slip, QC Covering Letter & Work Memo.</p>
                     <div class="btn-row">
                         <button type="submit" formaction="{% url 'bill_document' %}" name="doc_kind" value="ls_part" class="bill-btn bill-btn-primary">
                             L.S. (Part)
@@ -1021,6 +1159,12 @@
                         </button>
                         <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not movement_slip_template %}template-btn-disabled{% endif %}" data-doc-type="movement" data-template-available="{% if movement_slip_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'movement', 'Movement Slip')">
                             Movement
+                        </button>
+                        <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not qc_covering_letter_template %}template-btn-disabled{% endif %}" data-doc-type="qc_covering" data-template-available="{% if qc_covering_letter_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'qc_covering', 'QC Covering Letter')">
+                            QC Covering
+                        </button>
+                        <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not work_memo_template %}template-btn-disabled{% endif %}" data-doc-type="work_memo" data-template-available="{% if work_memo_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'work_memo', 'Work Memo')">
+                            Work Memo
                         </button>
                     </div>
                 </div>
@@ -1077,7 +1221,7 @@
 
                 <div class="upload-block">
                     <h3><i class="bi bi-file-text me-1"></i>Documents from Nth Bill</h3>
-                    <p class="note">Generate LS Form, Covering Letter & Movement Slip.</p>
+                    <p class="note">Generate LS Form, Covering Letter, Movement Slip, QC Covering Letter & Work Memo.</p>
                     <div class="btn-row">
                         <button type="submit" formaction="{% url 'bill_document' %}" name="doc_kind" value="ls_part" class="bill-btn bill-btn-teal">
                             L.S. (Part)
@@ -1090,6 +1234,12 @@
                         </button>
                         <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not movement_slip_template %}template-btn-disabled{% endif %}" data-doc-type="movement" data-template-available="{% if movement_slip_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'movement', 'Movement Slip')">
                             Movement
+                        </button>
+                        <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not qc_covering_letter_template %}template-btn-disabled{% endif %}" data-doc-type="qc_covering" data-template-available="{% if qc_covering_letter_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'qc_covering', 'QC Covering Letter')">
+                            QC Covering
+                        </button>
+                        <button type="button" class="bill-btn bill-btn-secondary template-doc-btn {% if not work_memo_template %}template-btn-disabled{% endif %}" data-doc-type="work_memo" data-template-available="{% if work_memo_template %}true{% else %}false{% endif %}" onclick="handleTemplateDocClick(this, 'work_memo', 'Work Memo')">
+                            Work Memo
                         </button>
                     </div>
                 </div>

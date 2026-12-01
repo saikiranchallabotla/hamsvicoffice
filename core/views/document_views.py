@@ -47,6 +47,61 @@ from .amount_utils import (_extract_total_amount_for_action,
     _build_mb_details_string, _resolve_cc_header,
     _fill_excel_template, _fill_docx_template)
 
+# doc_kind -> (user template type, download file name, display name)
+WORD_DOC_KINDS = {
+    "covering": ("covering_letter", "Cover_Letter", "Covering Letter"),
+    "movement": ("movement_slip", "Movement_Slip", "Movement Slip"),
+    "qc_covering": ("qc_covering_letter", "QC_Covering_Letter", "QC Covering Letter"),
+    "work_memo": ("work_memo", "Work_Memo", "Work Memo"),
+}
+
+
+def _extra_placeholders_from_sheet(ws):
+    """
+    Read extra details (Admin/Tech Sanction, TP details, etc.) from a bill
+    sheet so templates like QC Covering Letter / Work Memo can use them.
+    """
+    try:
+        from core.views.self_formatted_views import (
+            _extract_labels_from_lines, _extract_bill_specific_fields,
+        )
+        lines = []
+        max_r = min(ws.max_row or 0, 150)
+        max_c = min(ws.max_column or 0, 20)
+        for r in range(1, max_r + 1):
+            vals = [str(ws.cell(row=r, column=c).value).strip()
+                    for c in range(1, max_c + 1)
+                    if ws.cell(row=r, column=c).value is not None]
+            if vals:
+                lines.append(" ".join(vals))
+        labels = _extract_labels_from_lines(lines)
+        _extract_bill_specific_fields(ws, labels, max_r, max_c)
+    except Exception:
+        return {}
+    keys = {
+        "ADMIN_SANCTION": "admin_sanction",
+        "ADMIN_SANCTION_AMOUNT": "admin_sanction_amount",
+        "TECH_SANCTION": "tech_sanction",
+        "TECH_SANCTION_AMOUNT": "tech_sanction_amount",
+        "TP_DETAILS": "tp_details",
+        "TENDER_PREMIUM": "tender_premium",
+        "ESTIMATE_AMOUNT": "estimate_amount",
+        "NIT_NO": "nit_no",
+        "CONTRACTOR_ADDRESS": "contractor_address",
+    }
+    # Stop a value where the next label starts (values can run into the next line)
+    next_label = re.compile(
+        r"\s+(?:Name\s+of\b|Agreement\b|Agt\.?\s*No|Ref\.?\s+to\b|Contractor\b|M\.?B\.?\s*No)",
+        re.I,
+    )
+    out = {}
+    for k, v in keys.items():
+        val = str(labels.get(v) or "").strip()
+        out["{{%s}}" % k] = next_label.split(val, maxsplit=1)[0].strip()
+    return out
+
+
+
 @org_required
 def bill_document(request):
     """
@@ -60,7 +115,7 @@ def bill_document(request):
 
     POST fields:
       - bill_file     : uploaded Excel (Bill / Estimate / Nth bill)
-      - doc_kind      : 'ls_part', 'ls_final', 'covering', 'movement'
+      - doc_kind      : 'ls_part', 'ls_final', 'covering', 'movement', 'qc_covering', 'work_memo'
       - action        : same as in bill() (estimate_first_part, firstpart_nth_part, ...)
       - nth_number    : Nth number (for N>=2 bills)
       - mb_measure_no, mb_measure_p_from, mb_measure_p_to
@@ -419,18 +474,11 @@ def bill_document(request):
         return resp
 
     # 11) COVERING LETTER / MOVEMENT SLIP (WORD) - Multiple pages support
-    if doc_kind in ("covering", "movement"):
+    if doc_kind in WORD_DOC_KINDS:
         from core.template_views import get_user_template
-        
-        if doc_kind == "covering":
-            template_type = "covering_letter"
-            base_download_name = "Cover_Letter"
-            template_type_display = "Covering Letter"
-        else:
-            template_type = "movement_slip"
-            base_download_name = "Movement_Slip"
-            template_type_display = "Movement Slip"
-        
+
+        template_type, base_download_name, template_type_display = WORD_DOC_KINDS[doc_kind]
+
         # Check if user has uploaded their template
         user_template = get_user_template(request.user, template_type)
         
@@ -555,6 +603,9 @@ def bill_document(request):
                     "{{FIN_YEAR}}": financial_year,
                 }
 
+                for _ph, _val in _extra_placeholders_from_sheet(bill_ws).items():
+                    sheet_placeholder_map.setdefault(_ph, _val)
+
                 # Load fresh template for this sheet
                 sheet_doc = Document(io.BytesIO(template_bytes))
 
@@ -675,6 +726,9 @@ def bill_document(request):
                 "{{FINANCIAL_YEAR}}": financial_year,
                 "{{FIN_YEAR}}": financial_year,
             }
+
+            for _ph, _val in _extra_placeholders_from_sheet(bill_sheets[0]).items():
+                placeholder_map.setdefault(_ph, _val)
 
             doc = Document(io.BytesIO(template_bytes))
             replace_in_paragraphs(doc.paragraphs, placeholder_map, mm_yyyy)

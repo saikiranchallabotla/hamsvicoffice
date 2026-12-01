@@ -3608,6 +3608,8 @@ def bill_generate(request, work_id):
     # User document templates
     covering_template = get_user_template(user, 'covering_letter')
     movement_template = get_user_template(user, 'movement_slip')
+    qc_covering_template = get_user_template(user, 'qc_covering_letter')
+    work_memo_template = get_user_template(user, 'work_memo')
 
     # Existing completed bill record for the current bill_number
     existing_bill = next((b for b in completed_bills if b.bill_number == bill_number), None)
@@ -3807,8 +3809,15 @@ def bill_generate(request, work_id):
             return resp
 
         # ── COVERING LETTER / MOVEMENT SLIP ──
-        if action_type in ('covering', 'covering_part', 'covering_final', 'movement'):
-            template_type = 'covering_letter' if action_type.startswith('covering') else 'movement_slip'
+        if action_type in ('covering', 'covering_part', 'covering_final', 'movement', 'qc_covering', 'work_memo'):
+            if action_type.startswith('covering'):
+                template_type, dl_name = 'covering_letter', 'Cover_Letter.docx'
+            elif action_type == 'qc_covering':
+                template_type, dl_name = 'qc_covering_letter', 'QC_Covering_Letter.docx'
+            elif action_type == 'work_memo':
+                template_type, dl_name = 'work_memo', 'Work_Memo.docx'
+            else:
+                template_type, dl_name = 'movement_slip', 'Movement_Slip.docx'
             user_tmpl = get_user_template(user, template_type)
             if not user_tmpl:
                 return HttpResponse(
@@ -3857,6 +3866,10 @@ def bill_generate(request, work_id):
                 '{{AMOUNT}}': total_str,
                 '{{TOTAL_AMOUNT}}': total_str,
                 '{{AMOUNT_IN_WORDS}}': amount_words,
+                '{{ADMIN_SANCTION}}': header_data.get('admin_sanction', ''),
+                '{{TECH_SANCTION}}': header_data.get('tech_sanction', ''),
+                '{{ESTIMATE_AMOUNT}}': header_data.get('estimate_amount', ''),
+                '{{TP_DETAILS}}': f'{tp_percent:g}% {tp_type}' if tp_percent else '',
             }
 
             from docx import Document
@@ -3891,7 +3904,6 @@ def bill_generate(request, work_id):
             word_doc.save(buf)
             buf.seek(0)
 
-            dl_name = 'Cover_Letter.docx' if action_type.startswith('covering') else 'Movement_Slip.docx'
             resp = HttpResponse(
                 buf.getvalue(),
                 content_type='application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -3920,6 +3932,8 @@ def bill_generate(request, work_id):
         'has_draft_quantities': bool(draft_bill_record),
         'covering_letter_template': covering_template,
         'movement_slip_template': movement_template,
+        'qc_covering_letter_template': qc_covering_template,
+        'work_memo_template': work_memo_template,
         'completed_bills': completed_bills,
     }
     return render(request, 'core/saved_works/bill_generate.html', context)
