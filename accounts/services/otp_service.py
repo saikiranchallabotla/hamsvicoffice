@@ -30,7 +30,8 @@ class OTPService:
     MAX_ATTEMPTS = 5  # Max wrong attempts before lockout
     LOCKOUT_DURATION = 1800  # 30 minutes
     HOURLY_LIMIT = 10  # Max OTPs per hour per identifier
-    IP_HOURLY_LIMIT = 30  # Max OTPs per hour per IP (across all identifiers)
+    IP_HOURLY_LIMIT = 100  # Max OTPs per hour per IP (across all identifiers).
+    # Kept generous: a whole office often shares one internet connection.
 
     # Redis key prefixes
     PREFIX_OTP = "otp:code:"
@@ -472,22 +473,27 @@ If you didn't request this code, please ignore this email.
             </div>
             """
         
-        try:
-            from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@hamsvic.com')
-            
-            send_mail(
-                subject=subject,
-                message=plain_message,
-                from_email=from_email,
-                recipient_list=[email],
-                html_message=html_message,
-                fail_silently=False,
-            )
-            
-            logger.info(f"[OTP] Email sent to {email}")
-            return True
-            
-        except Exception as e:
+        from_email = getattr(settings, 'DEFAULT_FROM_EMAIL', 'noreply@hamsvic.com')
+        last_error = None
+        # One retry: mail servers often drop a single connection under load.
+        for attempt in (1, 2):
+            try:
+                send_mail(
+                    subject=subject,
+                    message=plain_message,
+                    from_email=from_email,
+                    recipient_list=[email],
+                    html_message=html_message,
+                    fail_silently=False,
+                )
+                logger.info(f"[OTP] Email sent to {email} (attempt {attempt})")
+                return True
+            except Exception as e:
+                last_error = e
+                logger.warning(f"[OTP] Email attempt {attempt} failed to {email}: {e!r}")
+
+        if last_error is not None:
+            e = last_error
             logger.error(f"[OTP] Email failed to {email}: {str(e)}")
             # In DEBUG mode, still return True so testing works
             if settings.DEBUG:
