@@ -611,6 +611,11 @@ EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
 EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
 EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
 DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'Hamsvic <noreply@hamsvic.com>')
+# Gmail only delivers reliably when the "From" address is the Gmail account
+# that logs in. Sending "from" another domain (e.g. noreply@hamsvic.com, which
+# has no SPF/DKIM records) gets mail rejected or sent to spam.
+if 'gmail.com' in EMAIL_HOST and EMAIL_HOST_USER and EMAIL_HOST_USER.lower() not in DEFAULT_FROM_EMAIL.lower():
+    DEFAULT_FROM_EMAIL = f'Hamsvic <{EMAIL_HOST_USER}>'
 # Give up on a slow mail server after this many seconds instead of hanging
 # the sign-up/login page.
 EMAIL_TIMEOUT = int(os.getenv('EMAIL_TIMEOUT', '15'))
